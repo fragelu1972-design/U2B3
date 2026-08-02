@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloque 3: Normativa y Procedimientos (Unidad 2)</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #2980b9;
+            --success: #27ae60;
+            --error: #c0392b;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        .timer-box {
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .question-card {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .question-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--dark);
+            margin-bottom: 12px;
+        }
+        .options-list {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .option-item {
+            flex: 1;
+        }
+        .option-label {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+        .option-label:hover {
+            background: #f1f5f9;
+            border-color: var(--secondary);
+        }
+        input[type="radio"] {
+            margin-right: 8px;
+        }
+        .justification {
+            margin-top: 12px;
+            padding: 10px 15px;
+            background: #e8f4fd;
+            border-left: 4px solid var(--secondary);
+            font-size: 0.95rem;
+            color: #1e3a8a;
+            display: none;
+            border-radius: 0 6px 6px 0;
+        }
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin: 0 10px;
+        }
+        .btn:hover {
+            background: #1f618d;
+        }
+        .btn-reset {
+            background: #7f8c8d;
+        }
+        .btn-reset:hover {
+            background: #6c7a89;
+        }
+        #results-section {
+            display: none;
+            background: #f8fafc;
+            border: 2px solid var(--secondary);
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-box {
+            padding: 15px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+        }
+        .stat-success { background: var(--success); }
+        .stat-error { background: var(--error); }
+        .stat-blank { background: var(--warning); }
+        
+        .correct-answer {
+            border-color: var(--success) !important;
+            background-color: #eafaf1 !important;
+            color: var(--success);
+        }
+        .incorrect-answer {
+            border-color: var(--error) !important;
+            background-color: #f5b7b1 !important;
+            color: var(--error);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Bloque 3: Normativa y Procedimientos</h1>
+        <div class="timer-box" id="timer">00:00</div>
+    </header>
+
+    <div id="quiz-form">
+        <!-- Las preguntas se cargarán dinámicamente -->
+    </div>
+
+    <div class="btn-container">
+        <button class="btn" onclick="evaluarTest()">Corregir Test</button>
+        <button class="btn btn-reset" onclick="reiniciarTest()">Reiniciar</button>
+    </div>
+
+    <div id="results-section">
+        <h2>Resultados de la Evaluación</h2>
+        <div class="stats-grid">
+            <div class="stat-box stat-success">Aciertos: <span id="res-aciertos">0</span></div>
+            <div class="stat-box stat-error">Fallos: <span id="res-fallos">0</span></div>
+            <div class="stat-box stat-blank">En blanco: <span id="res-blancos">0</span></div>
+        </div>
+        <p id="res-mensaje" style="font-size: 1.2rem; font-weight: bold;"></p>
+    </div>
+</div>
+
+<script>
+    const datosPreguntas = [
+        { id: 101, q: "La 'tarifa rack' es el precio más bajo que un hotel puede ofrecer a sus clientes.", ans: "F", just: "Es el precio máximo oficial[cite: 8]." },
+        { id: 102, q: "La 'preautorización' bancaria es un cargo definitivo que se realiza en el momento de la reserva.", ans: "F", just: "Es un bloqueo temporal, no un cargo[cite: 8]." },
+        { id: 103, q: "El 'overbooking' se considera una práctica de gestión de ingresos para cubrir cancelaciones.", ans: "V", just: "Se usa para optimizar ingresos[cite: 8]." },
+        { id: 104, q: "El 'expediente' de reserva debe contener toda la documentación histórica y comunicaciones con el cliente.", ans: "V", just: "Es el historial único de la reserva[cite: 8]." },
+        { id: 105, q: "Una reserva 'garantizada' significa que el cliente tiene asegurada una habitación incluso si llega al día siguiente de la fecha de entrada.", ans: "F", just: "La garantía cubre el pago ante 'no show', pero no obliga a guardar la habitación si el cliente no llega en fecha[cite: 8]." },
+        { id: 106, q: "El 'check-in online' exime al hotel de cumplir con el registro de viajeros ante las autoridades.", ans: "F", just: "El hotel sigue obligado a registrar los datos legalmente[cite: 8]." },
+        { id: 107, q: "La 'tasa turística' es un ingreso directo que forma parte del beneficio neto del hotel.", ans: "F", just: "Es un impuesto que el hotel recauda y entrega a la administración[cite: 8]." },
+        { id: 108, q: "Las 'habitaciones OOS' (Out of Order) son habitaciones que están limpias pero no se venden por falta de personal.", ans: "F", just: "Son habitaciones fuera de venta por averías o reformas[cite: 8]." },
+        { id: 109, q: "El 'channel manager' permite sincronizar la disponibilidad del hotel en varios portales simultáneamente.", ans: "V", just: "Es la función técnica principal del channel manager[cite: 8]." },
+        { id: 110, q: "Una 'tarifa neta' es aquella en la que el hotel ya ha incluido su margen de beneficio y la comisión de la agencia.", ans: "F", just: "Es un precio sin comisión donde el intermediario añade su margen[cite: 8]." },
+        { id: 111, q: "Ante una queja de un cliente, lo primero es ofrecer un reembolso antes de investigar la causa.", ans: "F", just: "Se debe investigar primero[cite: 8]." },
+        { id: 112, q: "El 'release' en los contratos con agencias es el plazo máximo para cancelar habitaciones sin gastos.", ans: "V", just: "Es la fecha límite de cancelación gratuita[cite: 8]." },
+        { id: 113, q: "La 'rooming list' es obligatoria para la gestión de reservas individuales.", ans: "F", just: "Es para grupos[cite: 8]." },
+        { id: 114, q: "Una 'tarifa no reembolsable' permite cambios de fecha siempre que se avise con antelación.", ans: "F", just: "No permiten cambios ni devoluciones[cite: 8]." },
+        { id: 115, q: "El 'mantenimiento preventivo' se realiza solo cuando un cliente reporta una avería.", ans: "F", just: "Se hace de forma programada para evitar averías[cite: 8]." },
+        { id: 116, q: "El 'cierre de caja' es un proceso contable diario para cuadrar los ingresos de recepción.", ans: "V", just: "Proceso fundamental de fin de turno[cite: 8]." },
+        { id: 117, q: "Un 'cliente repeat' es aquel que se aloja por primera vez en el hotel.", ans: "F", just: "Es un cliente que ha estado más de una vez[cite: 8]." },
+        { id: 118, q: "La 'política de cancelación' debe ser clara y comunicada al cliente al momento de reservar.", ans: "V", just: "Norma de transparencia[cite: 8]." },
+        { id: 119, q: "Los 'datos personales' pueden ser cedidos a cualquier tercero sin permiso del cliente.", ans: "F", just: "Deben cumplir con la normativa RGPD[cite: 8]." },
+        { id: 120, q: "El 'yield management' consiste en modificar precios según la oferta y la demanda.", ans: "V", just: "Gestión de precios dinámicos[cite: 8]." },
+        { id: 121, q: "La 'tarifa corporativa' se aplica indiscriminadamente a cualquier persona que entre por la puerta.", ans: "F", just: "Requieren acreditación de la empresa[cite: 8]." },
+        { id: 122, q: "Un 'voucher' es un título que acredita que los servicios han sido pagados previamente por una agencia.", ans: "V", just: "Documento de garantía de pago[cite: 8]." },
+        { id: 123, q: "Un 'early check-in' implica entrar antes de la hora estándar de entrada.", ans: "V", just: "Es una entrada anticipada[cite: 8]." },
+        { id: 124, q: "Una 'habitación contigua' es aquella que se encuentra en un edificio diferente.", ans: "F", just: "Están en el mismo edificio, comunicadas[cite: 8]." },
+        { id: 125, q: "El 'cierre de ventas' (stop sell) se usa para evitar reservas en canales con disponibilidad agotada.", ans: "V", just: "Bloquea la venta en canales online[cite: 8]." },
+        { id: 126, q: "Un 'show-round' es una visita de inspección de las instalaciones del hotel.", ans: "V", just: "Visita de inspección[cite: 8]." },
+        { id: 127, q: "Las 'facturas rectificativas' se emiten para corregir errores de facturación.", ans: "V", just: "Para corregir errores previos[cite: 8]." },
+        { id: 128, q: "El 'late check-out' es un servicio que se ofrece tras la hora límite de salida.", ans: "V", just: "Salida más tarde de lo habitual[cite: 8]." },
+        { id: 129, q: "La 'paridad tarifaria' exige que el precio sea idéntico en todos los canales de venta.", ans: "V", just: "Es el principio de paridad[cite: 8]." },
+        { id: 130, q: "Una 'habitación single' siempre tiene capacidad para dos personas.", ans: "F", just: "Es para ocupación individual[cite: 8]." },
+        { id: 131, q: "El 'planning' permite organizar las entradas y salidas de forma visual.", ans: "V", just: "Es la herramienta visual de gestión[cite: 8]." },
+        { id: 132, q: "La confirmación verbal de una reserva tiene el mismo valor legal que un contrato firmado.", ans: "F", just: "La verbal es informativa, no jurídica[cite: 8]." },
+        { id: 133, q: "La 'tarifa estacional' no cambia durante todo el año.", ans: "F", just: "Cambia según la época o eventos[cite: 8]." },
+        { id: 134, q: "La 'habitación de uso individual' permite que una sola persona use una habitación doble.", ans: "V", just: "Es la configuración de venta[cite: 8]." },
+        { id: 135, q: "Un 'walk-in' es un cliente que ya ha realizado su reserva meses antes.", ans: "F", just: "Es un cliente sin reserva[cite: 8]." },
+        { id: 136, q: "El 'no show' es un cliente que cancela su reserva con 48 horas de antelación.", ans: "F", just: "Es un cliente que no se presenta[cite: 8]." },
+        { id: 137, q: "El RGPD protege la privacidad de los datos de los huéspedes.", ans: "V", just: "Normativa de obligado cumplimiento[cite: 8]." },
+        { id: 138, q: "Un 'suplemento' suele ser un cargo por servicios adicionales.", ans: "V", just: "Cargo extra[cite: 8]." },
+        { id: 139, q: "La 'reserva de grupo' centraliza la facturación en una cuenta maestra.", ans: "V", just: "Centralización de cuenta[cite: 8]." },
+        { id: 140, q: "Una reserva 'reembolsable' no devuelve el dinero bajo ninguna circunstancia.", ans: "F", just: "Devuelven el dinero si se cumplen las condiciones[cite: 8]." },
+        { id: 141, q: "El 'check-out' es el proceso inicial de llegada al hotel.", ans: "F", just: "Es la salida[cite: 8]." },
+        { id: 142, q: "El 'mantenimiento correctivo' es aquel que se hace para reparar algo ya averiado.", ans: "V", just: "Reparación de daños ya existentes[cite: 8]." },
+        { id: 143, q: "Una 'tarifa confidencial' es pública y puede verse en internet.", ans: "F", just: "Son privadas para agencias[cite: 8]." },
+        { id: 144, q: "La 'capacidad máxima' de una habitación puede superarse si el hotel tiene poca ocupación.", ans: "F", just: "Es un límite legal y de seguridad[cite: 8]." },
+        { id: 145, q: "La 'tarifa rack' sirve de referencia oficial de precios.", ans: "V", just: "Precio máximo oficial[cite: 8]." },
+        { id: 146, q: "El 'room service' se encarga de la limpieza de las habitaciones.", ans: "F", just: "Es comida en la habitación[cite: 8]." },
+        { id: 147, q: "Un 'anexo' de contrato no tiene validez legal alguna.", ans: "F", just: "Tienen validez como parte del contrato[cite: 8]." },
+        { id: 148, q: "La 'preautorización' sirve como garantía de pago.", ans: "V", just: "Garantiza el pago[cite: 8]." },
+        { id: 149, q: "Las 'peticiones especiales' no necesitan anotarse en el sistema.", ans: "F", just: "Deben anotarse para evitar errores[cite: 8]." },
+        { id: 150, q: "El 'report matutino' ayuda a los departamentos a estar coordinados.", ans: "V", just: "Favorece la coordinación operativa[cite: 8]." }
+    ];
+
+    let timerInterval;
+    let secondsElapsed = 0;
+
+    function iniciarTemporizador() {
+        clearInterval(timerInterval);
+        secondsElapsed = 0;
+        timerInterval = setInterval(() => {
+            secondsElapsed++;
+            const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+            const secs = String(secondsElapsed % 60).padStart(2, '0');
+            document.getElementById('timer').textContent = `${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-form');
+        let html = '';
+        datosPreguntas.forEach((item, index) => {
+            html += `
+                <div class="question-card" id="card-${index}">
+                    <div class="question-title">${item.id}. ${item.q}</div>
+                    <ul class="options-list">
+                        <li class="option-item">
+                            <label class="option-label" id="label-${index}-V">
+                                <input type="radio" name="p-${index}" value="V"> Verdadero
+                            </label>
+                        </li>
+                        <li class="option-item">
+                            <label class="option-label" id="label-${index}-F">
+                                <input type="radio" name="p-${index}" value="F"> Falso
+                            </label>
+                        </li>
+                    </ul>
+                    <div class="justification" id="just-${index}">
+                        <strong>Justificación:</strong> ${item.just}
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+        iniciarTemporizador();
+    }
+
+    function evaluarTest() {
+        clearInterval(timerInterval);
+        let aciertos = 0;
+        let fallos = 0;
+        let blancos = 0;
+
+        datosPreguntas.forEach((item, index) => {
+            const radios = document.getElementsByName(`p-${index}`);
+            let seleccionada = null;
+
+            radios.forEach(radio => {
+                if (radio.checked) {
+                    seleccionada = radio.value;
+                }
+            });
+
+            const justDiv = document.getElementById(`just-${index}`);
+            justDiv.style.display = 'block';
+
+            const labelV = document.getElementById(`label-${index}-V`);
+            const labelF = document.getElementById(`label-${index}-F`);
+            
+            labelV.classList.remove('correct-answer', 'incorrect-answer');
+            labelF.classList.remove('correct-answer', 'incorrect-answer');
+
+            // Marcar la respuesta correcta en verde
+            if (item.ans === 'V') {
+                labelV.classList.add('correct-answer');
+            } else {
+                labelF.classList.add('correct-answer');
+            }
+
+            if (seleccionada === null) {
+                blancos++;
+            } else if (seleccionada === item.ans) {
+                aciertos++;
+            } else {
+                fallos++;
+                const wrongLabel = document.getElementById(`label-${index}-${seleccionada}`);
+                wrongLabel.classList.add('incorrect-answer');
+            }
+        });
+
+        document.getElementById('res-aciertos').textContent = aciertos;
+        document.getElementById('res-fallos').textContent = fallos;
+        document.getElementById('res-blancos').textContent = blancos;
+        
+        const porcentaje = Math.round((aciertos / datosPreguntas.length) * 100);
+        document.getElementById('res-mensaje').textContent = `Nota final: ${porcentaje}% de aciertos (${aciertos} de ${datosPreguntas.length})`;
+        
+        const resultsSection = document.getElementById('results-section');
+        resultsSection.style.display = 'block';
+        resultsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function reiniciarTest() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('results-section').style.display = 'none';
+        renderQuiz();
+    }
+
+    window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
